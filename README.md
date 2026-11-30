@@ -65,16 +65,58 @@ LanTask/
 
 `tasks.db` is created automatically the first time you run `server.py`.
 
+## Which Files Go on Each Laptop
+
+Only Laptop 1 runs the server and the database, so it needs more files than Laptop 2. Both laptops put their files in a folder named `C:\LanTask`.
+
+| File | Laptop 1 (Server and Leader) | Laptop 2 (Member) | What it does |
+|---|---|---|---|
+| `server.py` | Yes | No | Runs the server |
+| `db.py` | Yes | No | Handles the database (used by the server) |
+| `network_client.py` | Yes | **Yes** | Lets the app talk to the server |
+| `client.py` | Yes | **Yes** | The app window (login, tasks, messenger) |
+| `test_v3.py` | Optional | No | Automatic tests |
+| `tasks.db` | Created automatically | Never needed | Stored tasks and chat (do not copy it) |
+| `README.md` | Not needed | Not needed | This guide |
+
+**In short:**
+
+- **Laptop 1 downloads 4 files:** `server.py`, `db.py`, `network_client.py`, `client.py` (plus `test_v3.py` if you want to run the tests).
+- **Laptop 2 downloads 2 files:** `network_client.py` and `client.py`.
+
+Both laptops also need Python installed with **tcl/tk**. Laptop 2 does not need `server.py`, `db.py`, or a database, because all the data stays on Laptop 1. VS Code is optional on Laptop 2. You can run the app from any PowerShell window.
+
+### How to get the files onto each laptop
+
+Your laptops will have **no internet** during the Ethernet demo, so get the files **before** you switch Wi-Fi off, or use a USB flash drive.
+
+**Option A: download the whole project (easiest)**
+
+1. On the GitHub page, click **Code**, then **Download ZIP**.
+2. Extract the ZIP and copy the files you need into `C:\LanTask`. Laptop 1 copies the 4 files listed above, and Laptop 2 copies only `network_client.py` and `client.py`.
+
+**Option B: download only the files you need (good for Laptop 2)**
+
+1. On the GitHub page, click a file name, such as `client.py`.
+2. Click the **Download raw file** icon (the download arrow at the top right of the file view).
+3. Save it into `C:\LanTask`. Repeat for each file.
+
+**Option C: USB flash drive (no internet needed)**
+
+Copy the files from Laptop 1's `C:\LanTask` onto a flash drive, then paste `network_client.py` and `client.py` into `C:\LanTask` on Laptop 2.
+
+> If you create the `C:\LanTask` folder yourself, right-click in `C:\`, choose **New > Folder**, and name it `LanTask`.
+
 ## Requirements
 
 - Windows laptop (the commands below are for Windows PowerShell)
 - Python 3.8 or newer, installed with **tcl/tk** (needed for `tkinter`)
-- Visual Studio Code
+- Visual Studio Code (recommended on Laptop 1)
 - No extra packages to install. Everything uses the Python standard library.
 
 ## Setup in Visual Studio Code (Step by Step)
 
-> **Reminder:** run `cd C:\LanTask` first in every terminal before the `python` commands below.
+> **Reminder:** run `cd C:\LanTask` first in every terminal before the `python` commands below. These steps are for Laptop 1. Laptop 2 only needs steps 1 and 3 (see the table above for its two files).
 
 ### 1. Install Python
 
@@ -97,7 +139,7 @@ You should see a version number and then `tkinter ok`.
 ### 3. Get the project files
 
 1. On this GitHub page, click **Code**, then **Download ZIP**, and extract it. (You can also clone it with `git clone https://github.com/YOUR-USERNAME/YOUR-REPO-NAME.git`.)
-2. Put the files in a simple folder named `C:\LanTask`.
+2. Put the files in a simple folder named `C:\LanTask`. Check the **Which Files Go on Each Laptop** section to see which files your laptop needs.
 
 > **Tip:** Avoid folders inside `Documents` or OneDrive. During our testing, SQLite could not create `tasks.db` in a `Documents` folder (`unable to open database file`), and moving the project to `C:\LanTask` fixed it.
 
@@ -177,19 +219,20 @@ Because there is no router to hand out addresses, we give each laptop its own fi
 | Subnet mask | `255.255.255.0` | `255.255.255.0` |
 | Default gateway | leave empty | leave empty |
 | DNS | leave empty | leave empty |
+| Files needed | `server.py`, `db.py`, `network_client.py`, `client.py` | `network_client.py`, `client.py` |
 | Runs | `server.py` and `client.py` | `client.py` only |
 | **Server IP to type inside the app** | `127.0.0.1` (or `192.168.1.10`) | **`192.168.1.10`** |
 
 The most common mistake: on Laptop 2, the **Server IP** box in the app must be the **server's** address (`192.168.1.10`), not Laptop 2's own address (`192.168.1.11`).
 
-Put `server.py`, `db.py`, `network_client.py`, and `client.py` in `C:\LanTask` on Laptop 1. Laptop 2 only needs `network_client.py` and `client.py` in its own `C:\LanTask` folder (plus Python with tkinter).
+Make sure each laptop has its files in `C:\LanTask` before you start. See **Which Files Go on Each Laptop** above.
 
 > **Reminder:** on **both laptops**, run `cd C:\LanTask` in every terminal before `python server.py` or `python client.py`. The IP, ping, firewall, and `Test-NetConnection` commands do not need it.
 
 ### Step 1: Cable and Wi-Fi
 
 1. Plug the Ethernet cable into both laptops. If a laptop has no Ethernet port, use a USB-to-Ethernet adapter.
-2. Turn off Wi-Fi on both laptops (Settings > Network and internet > Wi-Fi > Off).
+2. Turn off Wi-Fi on both laptops (Settings > Network and internet > Wi-Fi > Off). Make sure the files are already on both laptops first.
 3. Wait up to 30 seconds. In the next step, the Ethernet adapter should no longer say "Network cable unplugged". It may say **Unidentified network**, which is normal because there is no router.
 
 ### Step 2: Change the IP on Laptop 1 (the server)
@@ -385,7 +428,8 @@ Remove-NetFirewallRule -DisplayName "LAN Ping Allow"
 
 | Problem | What to try |
 |---|---|
-| `can't open file ... No such file or directory` | You forgot to change folders. Run `cd C:\LanTask` in that terminal first, then try again |
+| `can't open file ... No such file or directory` | You forgot to change folders, or the file is missing. Run `cd C:\LanTask`, then check the file is there with `dir`. Compare it with the **Which Files Go on Each Laptop** table |
+| `ModuleNotFoundError: No module named 'network_client'` or `'db'` | A required file is missing from `C:\LanTask`. Laptop 1 needs `db.py` and `network_client.py`, and Laptop 2 needs `network_client.py` |
 | `unable to open database file` | Move the project to a simple folder like `C:\LanTask` (not Documents or OneDrive), then run `cd C:\LanTask` and start again |
 | The app looks like an older version, or shows `'TaskClient' object has no attribute 'login'` | Some files are from an older version. Make sure `db.py`, `server.py`, `network_client.py`, and `client.py` are all the latest ones in `C:\LanTask`, and restart the server |
 | `No module named 'tkinter'` | Re-run the Python installer, choose **Modify**, and tick **tcl/tk and IDLE** |
