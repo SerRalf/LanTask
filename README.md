@@ -1,6 +1,8 @@
-**LanTask** --- LAN-Based Group Task Monitoring System
+# LanTask: LAN-Based Group Task Monitoring System
 
 **LanTask** is a desktop app made with Python for managing group tasks over a local area network (LAN). A Group Leader can assign and track tasks, Members can post progress updates, and everyone can chat in a built-in messenger. It was designed to run on **two laptops connected directly by an Ethernet cable, with no internet needed**.
+
+> **Important rule for every terminal:** each time you open a new terminal (PowerShell or the VS Code terminal) to run a project file, first type `cd C:\LanTask` and press Enter. The prompt should then show `PS C:\LanTask>`. If you skip this, Python will say it cannot find `server.py` or `client.py`, or it may use the wrong files. This applies to the server terminal, every client terminal, and the test terminal, on both laptops.
 
 ## Features
 
@@ -72,6 +74,8 @@ LanTask/
 
 ## Setup in Visual Studio Code (Step by Step)
 
+> **Reminder:** run `cd C:\LanTask` first in every terminal before the `python` commands below.
+
 ### 1. Install Python
 
 1. Download Python from https://www.python.org/downloads/
@@ -93,18 +97,24 @@ You should see a version number and then `tkinter ok`.
 ### 3. Get the project files
 
 1. On this GitHub page, click **Code**, then **Download ZIP**, and extract it. (You can also clone it with `git clone https://github.com/YOUR-USERNAME/YOUR-REPO-NAME.git`.)
-2. Put the files in a simple folder such as `C:\LanTask`.
+2. Put the files in a simple folder named `C:\LanTask`.
 
 > **Tip:** Avoid folders inside `Documents` or OneDrive. During our testing, SQLite could not create `tasks.db` in a `Documents` folder (`unable to open database file`), and moving the project to `C:\LanTask` fixed it.
 
 ### 4. Open the folder in VS Code
 
 1. In VS Code, click **File > Open Folder...** and choose `C:\LanTask`.
-2. Open the terminal with **Terminal > New Terminal**. The prompt should show `PS C:\LanTask>`.
+2. Open the terminal with **Terminal > New Terminal**.
+3. Check the prompt. It should show `PS C:\LanTask>`. If it does not, type this first:
+
+```
+cd C:\LanTask
+```
 
 ### 5. Run the automatic tests (optional but recommended)
 
 ```
+cd C:\LanTask
 python test_v3.py
 ```
 
@@ -113,6 +123,7 @@ You should see numbered steps and then `ALL VERSION 3 TESTS PASSED!`. This test 
 ### 6. Start the server
 
 ```
+cd C:\LanTask
 python server.py
 ```
 
@@ -120,15 +131,18 @@ You should see `Server running on port 5000.` Leave this terminal open. If Windo
 
 ### 7. Start the client
 
-Click the **+** button in the VS Code terminal panel to open a second terminal, then run:
+Click the **+** button in the VS Code terminal panel to open a second terminal. A new terminal is a new session, so run `cd C:\LanTask` again before starting the client:
 
 ```
+cd C:\LanTask
 python client.py
 ```
 
-Run this command in more terminals to open more client windows. Use the terminal to start the programs instead of VS Code's Run button, so the right folder is always used.
+To open more client windows, open another terminal each time and repeat both commands. Start the programs from the terminal instead of VS Code's Run button, so the right folder is always used.
 
 ## Quick Test on One Laptop
+
+Open each terminal with `cd C:\LanTask` before running its command (server terminal: `python server.py`, each client terminal: `python client.py`).
 
 1. Keep the Server IP as `127.0.0.1` and the port as `5000`.
 2. **Leader window:** choose **Group Leader / Admin**, type a name, and enter the PIN (default: `leader123`).
@@ -144,6 +158,7 @@ Run this command in more terminals to open more client windows. Use the terminal
 The default PIN is `leader123`. Please change it before a demo. Either edit `LEADER_PIN` near the top of `server.py`, or start the server like this:
 
 ```
+cd C:\LanTask
 $env:TASK_LEADER_PIN = "mypin"
 python server.py
 ```
@@ -152,29 +167,100 @@ python server.py
 
 You only need one Ethernet cable between the two laptops. Most modern laptops detect the cable type automatically, so a normal cable works. A crossover cable is only needed for very old network cards.
 
+Because there is no router to hand out addresses, we give each laptop its own fixed (static) IP address by hand. Both addresses must start with the same three numbers (`192.168.1`) and end with different numbers.
+
+### Which IP goes where
+
 | | Laptop 1 (Server and Leader) | Laptop 2 (Member) |
 |---|---|---|
-| IP address | `192.168.1.10` | `192.168.1.11` |
+| Laptop IP address | `192.168.1.10` | `192.168.1.11` |
 | Subnet mask | `255.255.255.0` | `255.255.255.0` |
 | Default gateway | leave empty | leave empty |
 | DNS | leave empty | leave empty |
+| Runs | `server.py` and `client.py` | `client.py` only |
+| **Server IP to type inside the app** | `127.0.0.1` (or `192.168.1.10`) | **`192.168.1.10`** |
 
-Put `server.py`, `db.py`, `network_client.py`, and `client.py` on Laptop 1. Laptop 2 only needs `network_client.py` and `client.py` (plus Python with tkinter).
+The most common mistake: on Laptop 2, the **Server IP** box in the app must be the **server's** address (`192.168.1.10`), not Laptop 2's own address (`192.168.1.11`).
+
+Put `server.py`, `db.py`, `network_client.py`, and `client.py` in `C:\LanTask` on Laptop 1. Laptop 2 only needs `network_client.py` and `client.py` in its own `C:\LanTask` folder (plus Python with tkinter).
+
+> **Reminder:** on **both laptops**, run `cd C:\LanTask` in every terminal before `python server.py` or `python client.py`. The IP, ping, firewall, and `Test-NetConnection` commands do not need it.
 
 ### Step 1: Cable and Wi-Fi
 
-1. Plug the Ethernet cable into both laptops.
-2. Turn off Wi-Fi on both laptops.
-3. Wait up to 30 seconds. The Ethernet adapter may say **Unidentified network**, which is normal because there is no router.
+1. Plug the Ethernet cable into both laptops. If a laptop has no Ethernet port, use a USB-to-Ethernet adapter.
+2. Turn off Wi-Fi on both laptops (Settings > Network and internet > Wi-Fi > Off).
+3. Wait up to 30 seconds. In the next step, the Ethernet adapter should no longer say "Network cable unplugged". It may say **Unidentified network**, which is normal because there is no router.
 
-### Step 2: Set the static IP addresses (on each laptop)
+### Step 2: Change the IP on Laptop 1 (the server)
+
+**Option A: using the Windows menus (recommended for beginners)**
+
+1. Press `Win + R`, type `ncpa.cpl`, and press Enter. The Network Connections window opens.
+2. Right-click **Ethernet** and choose **Properties**. (Use the Ethernet adapter, not Wi-Fi. If it says "Network cable unplugged", check the cable.)
+3. In the list, click **Internet Protocol Version 4 (TCP/IPv4)** and then click **Properties**.
+4. Select **Use the following IP address** and type:
+   - IP address: `192.168.1.10`
+   - Subnet mask: `255.255.255.0` (Windows usually fills this in when you click the box)
+   - Default gateway: leave empty
+5. Leave the DNS boxes empty.
+6. Click **OK**, then click **Close**.
+
+**Option B: using a command (faster)**
+
+Open PowerShell **as Administrator** (right-click PowerShell, then **Run as administrator**). First check your adapter name:
+
+```
+Get-NetAdapter
+```
+
+Look for the wired adapter, usually named `Ethernet`. If yours has a different name, such as `Ethernet 2`, use that name in the command below.
+
+```
+netsh interface ip set address name="Ethernet" static 192.168.1.10 255.255.255.0
+```
+
+**Check that it worked:**
+
+```
+ipconfig
+```
+
+Under the Ethernet adapter, you should see `IPv4 Address. . . : 192.168.1.10` and `Subnet Mask . . . : 255.255.255.0`.
+
+### Step 3: Change the IP on Laptop 2 (the member)
+
+Do exactly the same steps as Laptop 1, but use **`192.168.1.11`** as the IP address.
+
+**Option A: using the Windows menus**
 
 1. Press `Win + R`, type `ncpa.cpl`, and press Enter.
-2. Right-click **Ethernet**, choose **Properties**, select **Internet Protocol Version 4 (TCP/IPv4)**, and click **Properties**.
-3. Choose **Use the following IP address** and enter the values from the table above.
-4. Click OK. Then run `ipconfig` to check that the address is correct.
+2. Right-click **Ethernet**, choose **Properties**, click **Internet Protocol Version 4 (TCP/IPv4)**, and click **Properties**.
+3. Select **Use the following IP address** and type:
+   - IP address: `192.168.1.11`
+   - Subnet mask: `255.255.255.0`
+   - Default gateway: leave empty
+4. Leave the DNS boxes empty, click **OK**, then **Close**.
 
-### Step 3: Allow the app through Windows Firewall
+**Option B: using a command (PowerShell as Administrator)**
+
+```
+Get-NetAdapter
+```
+
+```
+netsh interface ip set address name="Ethernet" static 192.168.1.11 255.255.255.0
+```
+
+**Check that it worked:**
+
+```
+ipconfig
+```
+
+You should see `IPv4 Address. . . : 192.168.1.11`.
+
+### Step 4: Allow the app through Windows Firewall
 
 Open PowerShell **as Administrator**.
 
@@ -190,7 +276,7 @@ On **both laptops**, allow ping so you can test the cable:
 New-NetFirewallRule -DisplayName "LAN Ping Allow" -Direction Inbound -Protocol ICMPv4 -IcmpType 8 -Action Allow -RemoteAddress 192.168.1.0/24 -Profile Any
 ```
 
-### Step 4: Test with ping (before running the app)
+### Step 5: Test with ping (before running the app)
 
 On Laptop 2:
 
@@ -204,9 +290,9 @@ On Laptop 1:
 ping 192.168.1.11
 ```
 
-You should see `Reply from ...` and `0% loss`. Do not continue until ping works.
+You should see `Reply from ...` and `0% loss`. Do not continue until ping works in both directions.
 
-### Step 5: Start the server and test the port
+### Step 6: Start the server and test the port
 
 On Laptop 1:
 
@@ -215,7 +301,7 @@ cd C:\LanTask
 python server.py
 ```
 
-On Laptop 2, check that the port is reachable:
+Leave this terminal open. On Laptop 2, check that the port is reachable:
 
 ```
 Test-NetConnection 192.168.1.10 -Port 5000
@@ -223,20 +309,55 @@ Test-NetConnection 192.168.1.10 -Port 5000
 
 You should see `TcpTestSucceeded : True`.
 
-### Step 6: Start the clients
+### Step 7: Set the Server IP in the app and start the clients
 
-- **Laptop 1:** run `python client.py`, use Server IP `127.0.0.1`, and log in as **Group Leader / Admin**.
-- **Laptop 2:** run `python client.py`, set Server IP to `192.168.1.10` and Port to `5000`, and log in as **Member**.
+**Laptop 1 (Leader):** open a new terminal and run:
 
-### Step 7: Reconnecting after an error
+```
+cd C:\LanTask
+python client.py
+```
 
-If the cable is unplugged or the server stops, the app shows `Connection Failed! Please check your network connection or server availability.` Fix the problem, then click **Reconnect**. The app checks the server again and reloads the tasks and the chat.
+On the login screen, keep Server IP as `127.0.0.1` (or type `192.168.1.10`), keep Port `5000`, choose **Group Leader / Admin**, and log in.
+
+**Laptop 2 (Member):** open a terminal and run:
+
+```
+cd C:\LanTask
+python client.py
+```
+
+On the login screen, change **Server IP** to `192.168.1.10` and keep Port `5000`. Choose **Member**, click **Find names** (after the leader has created a task), pick your name, and click **Log In**.
+
+**Optional: pre-fill the server IP on Laptop 2.** So you do not have to type it every time, open `client.py` on Laptop 2 and find this line near the top:
+
+```python
+DEFAULT_HOST = "127.0.0.1"   # use 192.168.1.10 on Laptop 2
+```
+
+Change it to:
+
+```python
+DEFAULT_HOST = "192.168.1.10"   # use 192.168.1.10 on Laptop 2
+```
+
+Save the file (`Ctrl+S`) and start the client again. Only do this on Laptop 2. Leave Laptop 1 as it is.
+
+### Step 8: Reconnecting after an error
+
+If the cable is unplugged or the server stops, the app shows `Connection Failed! Please check your network connection or server availability.` Fix the problem, then click **Reconnect**. The app checks the server again and reloads the tasks and the chat. If you had to restart the server, remember to run `cd C:\LanTask` in its terminal before `python server.py`.
 
 ### Cleaning up after the demo
 
-Set both Ethernet adapters back to **Obtain an IP address automatically**, turn Wi-Fi back on, and remove the firewall rules (PowerShell as Administrator):
+Put both Ethernet adapters back to automatic settings, turn Wi-Fi back on, and remove the firewall rules.
+
+**Using the menus:** open `ncpa.cpl`, go to Ethernet > Properties > Internet Protocol Version 4 (TCP/IPv4) > Properties, and choose **Obtain an IP address automatically**.
+
+**Or using commands (PowerShell as Administrator):**
 
 ```
+netsh interface ip set address name="Ethernet" source=dhcp
+netsh interface ip set dns name="Ethernet" source=dhcp
 Remove-NetFirewallRule -DisplayName "LAN Task Monitor 5000"
 Remove-NetFirewallRule -DisplayName "LAN Ping Allow"
 ```
@@ -258,19 +379,24 @@ Remove-NetFirewallRule -DisplayName "LAN Ping Allow"
 | 11 | Double-click Create Task quickly | Only one task is saved |
 | 12 | Unplug the cable or stop the server, then click Refresh Tasks | Connection Failed message, and the window stays responsive |
 | 13 | Restore the connection and click Reconnect | Shows `Connected` and reloads the data |
-| 14 | Restart `server.py` | Tasks, notes, and chat history are still there |
+| 14 | Restart `server.py` (after `cd C:\LanTask`) | Tasks, notes, and chat history are still there |
 
 ## Troubleshooting
 
 | Problem | What to try |
 |---|---|
-| `unable to open database file` | Move the project to a simple folder like `C:\LanTask` (not Documents or OneDrive) |
-| `can't open file ... No such file or directory` | Your terminal is in a different folder. Run `cd C:\LanTask` first |
-| The app looks like an older version, or shows `'TaskClient' object has no attribute 'login'` | Some files are from an older version. Make sure `db.py`, `server.py`, `network_client.py`, and `client.py` are all the latest ones in the same folder, and restart the server |
+| `can't open file ... No such file or directory` | You forgot to change folders. Run `cd C:\LanTask` in that terminal first, then try again |
+| `unable to open database file` | Move the project to a simple folder like `C:\LanTask` (not Documents or OneDrive), then run `cd C:\LanTask` and start again |
+| The app looks like an older version, or shows `'TaskClient' object has no attribute 'login'` | Some files are from an older version. Make sure `db.py`, `server.py`, `network_client.py`, and `client.py` are all the latest ones in `C:\LanTask`, and restart the server |
 | `No module named 'tkinter'` | Re-run the Python installer, choose **Modify**, and tick **tcl/tk and IDLE** |
 | `Could not start the server on port 5000` | Another `server.py` is already running. Close it first |
-| Ping says `Destination host unreachable` | Check the cable, that Wi-Fi is off, and that both IP addresses and subnet masks are correct |
-| Ping works but `TcpTestSucceeded : False` | Start the server, and check that the port 5000 firewall rule exists on Laptop 1 |
+| `ipconfig` shows `Media disconnected` | The cable is not detected. Try another cable, another port, or a USB-to-Ethernet adapter |
+| `ipconfig` shows an address starting with `169.254` | The static IP was not saved. Repeat Step 2 or Step 3 on that laptop |
+| The `netsh` command says the interface name is wrong | Run `Get-NetAdapter` and use the exact adapter name (for example `Ethernet 2`) inside the quotes |
+| Windows says there is an IP address conflict | Both laptops have the same IP. Laptop 1 must be `192.168.1.10` and Laptop 2 must be `192.168.1.11` |
+| Ping says `Destination host unreachable` or times out | Check the cable, that Wi-Fi is off on both laptops, that the first three numbers match (`192.168.1`), that the subnet mask is `255.255.255.0`, and that the ping firewall rule exists |
+| Ping works but `TcpTestSucceeded : False` | Start the server (after `cd C:\LanTask`), and check that the port 5000 firewall rule exists on Laptop 1 |
+| Laptop 2 says Connection Failed but ping works | Check that the **Server IP** box says `192.168.1.10` (the server's address, not `192.168.1.11`) and the port is `5000` |
 | Member sees no tasks | The member name must match **Assigned to**. Use **Find names** to pick it |
 
 ## Limitations
